@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>划词发音 — 生词本</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 340px;
+    max-height: 540px;
+    background: #FBFAF7;
+    color: #1C2029;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px 11px;
+    border-bottom: 1px solid #E7E2D8;
+    background: #F4F1EA;
+    position: sticky; top: 0; z-index: 2;
+  }
+  h1 { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+  .count { font-size: 11.5px; color: #9A9384; font-weight: 400; margin-left: 6px; }
+
+  .tools { display: flex; gap: 4px; }
+  .tool {
+    all: unset; cursor: pointer;
+    font-size: 11.5px; font-weight: 550; color: #6B6455;
+    padding: 4px 8px; border-radius: 5px; border: 1px solid #DDD8CE;
+    background: #FBFAF7;
+  }
+  .tool:hover { background: #EFEBE2; color: #1C2029; }
+  .tool:focus-visible { outline: 2px solid #C2410C; outline-offset: 1px; }
+
+  #list { overflow-y: auto; max-height: 468px; }
+
+  .item {
+    padding: 12px 15px;
+    border-bottom: 1px solid #EFEBE2;
+  }
+  .item:last-child { border-bottom: none; }
+
+  .row { display: flex; align-items: baseline; gap: 8px; }
+  .word { font-size: 15px; font-weight: 620; flex: 1; word-break: break-word; }
+  .del {
+    all: unset; cursor: pointer; font-size: 13px; color: #C9C2B4;
+    padding: 2px 4px; border-radius: 4px; flex-shrink: 0;
+  }
+  .del:hover { color: #B91C1C; background: #FBE9E9; }
+  .del:focus-visible { outline: 2px solid #C2410C; outline-offset: 1px; }
+
+  .ipa {
+    font-family: "SF Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 12px; color: #6B6455; margin-top: 3px;
+  }
+
+  .syllables { display: flex; align-items: flex-end; gap: 3px; flex-wrap: wrap; margin-top: 7px; }
+  .syl {
+    font-family: "SF Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 11.5px; padding: 2px 5px; border-radius: 4px;
+    background: #EFEBE2; color: #6B6455;
+  }
+  .syl.stressed {
+    background: #C2410C; color: #FFF; font-weight: 700;
+    transform: translateY(-3px);
+  }
+  .sep { color: #C9C2B4; font-size: 10px; padding-bottom: 3px; }
+
+  .zh { margin-top: 8px; font-size: 13px; line-height: 1.5; color: #2E3340; }
+
+  .plays { display: flex; gap: 5px; margin-top: 9px; }
+  .play {
+    all: unset; cursor: pointer;
+    font-size: 11.5px; font-weight: 550;
+    padding: 4px 9px; border-radius: 5px;
+    background: #1C2029; color: #FBFAF7;
+  }
+  .play.ghost { background: #EFEBE2; color: #4A4536; }
+  .play:hover { opacity: .88; }
+  .play:focus-visible { outline: 2px solid #C2410C; outline-offset: 2px; }
+
+  .empty { padding: 44px 26px; text-align: center; }
+  .empty h2 { font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  .empty p { font-size: 12.5px; line-height: 1.65; color: #8B8474; }
+
+  /* 音色选择条 */
+  .voicebar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 15px;
+    border-bottom: 1px solid #E7E2D8;
+    background: #FBFAF7;
+  }
+  .voicebar label { font-size: 11.5px; color: #8B8474; flex-shrink: 0; }
+  #voice {
+    flex: 1; min-width: 0;
+    font-size: 11.5px; font-family: inherit; color: #2E3340;
+    padding: 4px 6px; border-radius: 5px;
+    border: 1px solid #DDD8CE; background: #FFF;
+  }
+  #voice:focus-visible { outline: 2px solid #C2410C; outline-offset: 1px; }
+  #tryvoice {
+    all: unset; cursor: pointer; flex-shrink: 0;
+    font-size: 11.5px; font-weight: 550; color: #4A4536;
+    padding: 4px 8px; border-radius: 5px; background: #EFEBE2;
+  }
+  #tryvoice:hover { opacity: .85; }
+  #tryvoice:focus-visible { outline: 2px solid #C2410C; outline-offset: 1px; }
+  .voicehint {
+    padding: 0 15px 9px; font-size: 11px; line-height: 1.5; color: #9A9384;
+    border-bottom: 1px solid #E7E2D8; background: #FBFAF7;
+  }
+  .voicehint a { color: #C2410C; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>生词本<span class="count" id="count"></span></h1>
+    <div class="tools">
+      <button class="tool" id="export">导出</button>
+      <button class="tool" id="clear">清空</button>
+    </div>
+  </header>
+  <div class="voicebar">
+    <label for="voice">发音音色</label>
+    <select id="voice"></select>
+    <button id="tryvoice">试听</button>
+  </div>
+  <div class="voicehint" id="voicehint"></div>
+  <div id="list"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
